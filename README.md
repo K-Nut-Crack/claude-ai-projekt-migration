@@ -95,5 +95,9 @@ python3 -m unittest discover -s tests
   nur lesend, bis Du dem Import zustimmst.
 - **403-Fehler:** Meist ist der Session-Key abgelaufen (frisch kopieren). Blockiert Cloudflare
   dauerhaft, bleibt als Fallback die Übertragung per Browser.
+  **Praxiserfahrung (07/2026):** Cloudflare blockierte die direkte API trotz Browser-User-Agent
+  (TLS-Fingerprint). Der Umzug lief erfolgreich über den Browser-Fallback: Claude Code liest und
+  schreibt die API-Endpunkte per `fetch` aus einer eingeloggten claude.ai-Browsersitzung heraus;
+  Export-Ordnerstruktur, `uebergaben` und `BERICHT.md` bleiben dabei identisch.
 - **429-Fehler:** Zu viele Anfragen – das Skript zeigt an, ab wann es weitergeht; einfach später
   erneut starten.

@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Exportierte Account-Daten gehören nicht ins Repository
+# (enthalten Projektwissen und Chat-Verläufe)
+ClaudeAIExport-*/
+BERICHT.md

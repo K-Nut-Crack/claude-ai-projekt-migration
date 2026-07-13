@@ -1,5 +1,7 @@
 # Claude AI Projekt Migration
 
+Backlog: [KI-42](https://linear.app/ki-projects/issue/KI-42/umzugswerkzeug-fur-claudeai-projekte)
+
 Zieht **claude.ai-Projekte** (Web-App: Projekte mit Anweisungen und Projektwissen) von einem
 Login zu einem anderen um. Anthropic bietet dafür keinen Import an – dieses Werkzeug nutzt die
 interne claude.ai-API (derselbe inoffizielle Weg wie z. B. ClaudeSync), ausschließlich mit den

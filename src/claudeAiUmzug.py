@@ -54,6 +54,7 @@ USER_AGENT = (
     "Gecko/20100101 Firefox/129.0"
 )
 PAUSE_SEKUNDEN = float(os.environ.get("CLAUDE_UMZUG_PAUSE", "0.4"))
+CHAT_SEITENGROESSE = 100
 UEBERGABE_SUFFIX = ".ÜBERGABE.md"
 LOG_LEVEL = os.environ.get("CLAUDE_UMZUG_LOGLEVEL", "WARNING")
 
@@ -235,11 +236,29 @@ class ClaudeAiClient:
         )
 
     def chatUebersicht(self, orgId):
-        """Listet alle Chats der Organisation (ohne Nachrichteninhalte)."""
-        antwort = self.anfrage("GET", f"/organizations/{orgId}/chat_conversations")
-        if isinstance(antwort, dict):
-            antwort = antwort.get("data") or antwort.get("conversations") or []
-        return antwort or []
+        """Listet alle Chats der Organisation (ohne Nachrichteninhalte).
+
+        Die API liefert die Liste seitenweise – ohne Blätterung fehlen Chats
+        (beim Erstexport kamen so nur 12 von 30 an, siehe KI-44). Es wird so
+        lange geblättert, bis eine Seite weniger als CHAT_SEITENGROESSE
+        Einträge enthält.
+        Rückgabe: Liste aller Chat-Dicts.
+        """
+        alleChats = []
+        offset = 0
+        while True:
+            antwort = self.anfrage(
+                "GET",
+                f"/organizations/{orgId}/chat_conversations"
+                f"?limit={CHAT_SEITENGROESSE}&offset={offset}",
+            )
+            if isinstance(antwort, dict):
+                antwort = antwort.get("data") or antwort.get("conversations") or []
+            seite = antwort or []
+            alleChats.extend(seite)
+            if len(seite) < CHAT_SEITENGROESSE:
+                return alleChats
+            offset += CHAT_SEITENGROESSE
 
     def chatLaden(self, orgId, chatId):
         """Lädt einen Chat samt vollständigem Nachrichtenverlauf."""

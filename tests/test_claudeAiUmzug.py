@@ -130,6 +130,29 @@ class TestClaudeAiClient(unittest.TestCase):
             anfrageObjekt.get_header("Cookie"), "sessionKey=sk-ant-test"
         )
 
+    @mock.patch("claudeAiUmzug.CHAT_SEITENGROESSE", 2)
+    def test_chatUebersichtBlaettertUeberAlleSeiten(self):
+        # Zwei volle Seiten und eine Restseite – erst die dritte beendet die Schleife
+        seiten = [[{"uuid": "c1"}, {"uuid": "c2"}],
+                  [{"uuid": "c3"}, {"uuid": "c4"}],
+                  [{"uuid": "c5"}]]
+        self.client.anfrage = mock.Mock(side_effect=seiten)
+        chats = self.client.chatUebersicht("org-1")
+        self.assertEqual([c["uuid"] for c in chats], ["c1", "c2", "c3", "c4", "c5"])
+        aufgerufenePfade = [aufruf.args[1] for aufruf in self.client.anfrage.call_args_list]
+        self.assertEqual(aufgerufenePfade, [
+            "/organizations/org-1/chat_conversations?limit=2&offset=0",
+            "/organizations/org-1/chat_conversations?limit=2&offset=2",
+            "/organizations/org-1/chat_conversations?limit=2&offset=4",
+        ])
+
+    @mock.patch("claudeAiUmzug.CHAT_SEITENGROESSE", 2)
+    def test_chatUebersichtEinzelneUnvolleSeiteBeendetSofort(self):
+        self.client.anfrage = mock.Mock(return_value=[{"uuid": "c1"}])
+        chats = self.client.chatUebersicht("org-1")
+        self.assertEqual(len(chats), 1)
+        self.client.anfrage.assert_called_once()
+
     @mock.patch("claudeAiUmzug.urllib.request.urlopen")
     def test_anfrage403WirdVerstaendlicherApiFehler(self, urlopenMock):
         import urllib.error
